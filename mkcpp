@@ -1,0 +1,15 @@
+#!/bin/bash
+set -euo pipefail
+
+if ! command -v riscv64-linux-gnu-g++ >/dev/null 2>&1; then
+	echo "missing dependency: riscv64-linux-gnu-g++" >&2
+	exit 1
+fi
+
+if ! command -v qemu-riscv64 >/dev/null 2>&1; then
+	echo "missing dependency: qemu-riscv64" >&2
+	exit 1
+fi
+
+riscv64-linux-gnu-g++ -O3 -static -o howdy_cpp howdy.cpp
+qemu-riscv64 ./howdy_cpp
