@@ -9,7 +9,7 @@ ASM_BIN=hello
 CPP_SRC=howdy.cpp
 CPP_BIN=howdy_cpp
 
-.PHONY: all asm cpp run run-asm run-cpp clean
+.PHONY: all asm cpp run run-asm run-cpp test clean
 
 all: asm
 
@@ -45,6 +45,21 @@ run-cpp: $(CPP_BIN)
 		exit 1; \
 	fi
 	$(QEMU) ./$(CPP_BIN)
+
+test: clean
+	$(MAKE) asm
+	@asm_output="`$(QEMU) ./$(ASM_BIN)`"; \
+	if [ "$$asm_output" != "Howdy!" ]; then \
+		echo "unexpected asm output: '$$asm_output'" >&2; \
+		exit 1; \
+	fi
+	$(MAKE) cpp
+	@cpp_output="`$(QEMU) ./$(CPP_BIN)`"; \
+	if [ "$$cpp_output" != "Howdy CPP !" ]; then \
+		echo "unexpected cpp output: '$$cpp_output'" >&2; \
+		exit 1; \
+	fi
+	@echo "all tests passed"
 
 clean:
 	rm -f $(ASM_OBJ) $(ASM_BIN) $(CPP_BIN)
