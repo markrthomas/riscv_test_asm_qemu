@@ -4,3 +4,5 @@ howdy_cpp
 .codex
 hello.asm
 howdy_cpp.asm
+hello_start.asm
+howdy_cpp_main.asm

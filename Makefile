@@ -8,11 +8,13 @@ ASM_SRC=hello.s
 ASM_OBJ=hello.o
 ASM_BIN=hello
 ASM_DUMP=$(ASM_BIN).asm
+ASM_START_DUMP=$(ASM_BIN)_start.asm
 CPP_SRC=howdy.cpp
 CPP_BIN=howdy_cpp
 CPP_DUMP=$(CPP_BIN).asm
+CPP_MAIN_DUMP=$(CPP_BIN)_main.asm
 
-.PHONY: all asm cpp dump dump-asm dump-cpp run run-asm run-cpp test clean
+.PHONY: all asm cpp dump dump-asm dump-cpp dump-start dump-main run run-asm run-cpp test clean
 
 all: asm
 
@@ -44,6 +46,16 @@ dump-cpp: $(CPP_DUMP)
 
 $(CPP_DUMP): $(CPP_BIN)
 	$(OBJDUMP) -d -C -M no-aliases $(CPP_BIN) > $(CPP_DUMP)
+
+dump-start: $(ASM_START_DUMP)
+
+$(ASM_START_DUMP): $(ASM_BIN)
+	$(OBJDUMP) -d -M no-aliases --disassemble=_start $(ASM_BIN) > $(ASM_START_DUMP)
+
+dump-main: $(CPP_MAIN_DUMP)
+
+$(CPP_MAIN_DUMP): $(CPP_BIN)
+	$(OBJDUMP) -d -C -M no-aliases --disassemble=main $(CPP_BIN) > $(CPP_MAIN_DUMP)
 
 run: run-asm
 
@@ -77,4 +89,4 @@ test: clean
 	@echo "all tests passed"
 
 clean:
-	rm -f $(ASM_OBJ) $(ASM_BIN) $(CPP_BIN) $(ASM_DUMP) $(CPP_DUMP)
+	rm -f $(ASM_OBJ) $(ASM_BIN) $(CPP_BIN) $(ASM_DUMP) $(CPP_DUMP) $(ASM_START_DUMP) $(CPP_MAIN_DUMP)
