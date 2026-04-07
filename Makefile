@@ -2,14 +2,17 @@ AS=riscv64-linux-gnu-as
 CC=riscv64-linux-gnu-gcc
 QEMU=qemu-riscv64
 CXX=riscv64-linux-gnu-g++
+OBJDUMP=riscv64-linux-gnu-objdump
 
 ASM_SRC=hello.s
 ASM_OBJ=hello.o
 ASM_BIN=hello
+ASM_DUMP=$(ASM_BIN).asm
 CPP_SRC=howdy.cpp
 CPP_BIN=howdy_cpp
+CPP_DUMP=$(CPP_BIN).asm
 
-.PHONY: all asm cpp run run-asm run-cpp test clean
+.PHONY: all asm cpp dump dump-asm dump-cpp run run-asm run-cpp test clean
 
 all: asm
 
@@ -29,6 +32,18 @@ $(CPP_BIN): $(CPP_SRC)
 		exit 1; \
 	fi
 	$(CXX) -O3 -static -o $(CPP_BIN) $(CPP_SRC)
+
+dump: dump-asm
+
+dump-asm: $(ASM_DUMP)
+
+$(ASM_DUMP): $(ASM_BIN)
+	$(OBJDUMP) -d -M no-aliases $(ASM_BIN) > $(ASM_DUMP)
+
+dump-cpp: $(CPP_DUMP)
+
+$(CPP_DUMP): $(CPP_BIN)
+	$(OBJDUMP) -d -C -M no-aliases $(CPP_BIN) > $(CPP_DUMP)
 
 run: run-asm
 
@@ -62,4 +77,4 @@ test: clean
 	@echo "all tests passed"
 
 clean:
-	rm -f $(ASM_OBJ) $(ASM_BIN) $(CPP_BIN)
+	rm -f $(ASM_OBJ) $(ASM_BIN) $(CPP_BIN) $(ASM_DUMP) $(CPP_DUMP)

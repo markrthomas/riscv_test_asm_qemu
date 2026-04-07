@@ -2,3 +2,5 @@ hello
 hello.o
 howdy_cpp
 .codex
+hello.asm
+howdy_cpp.asm
