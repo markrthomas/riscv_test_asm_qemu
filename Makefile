@@ -13,8 +13,9 @@ CPP_SRC=howdy.cpp
 CPP_BIN=howdy_cpp
 CPP_DUMP=$(CPP_BIN).asm
 CPP_MAIN_DUMP=$(CPP_BIN)_main.asm
+CPP_MAIN_SOURCE_DUMP=$(CPP_BIN)_main_source.asm
 
-.PHONY: all asm cpp dump dump-asm dump-cpp dump-start dump-main run run-asm run-cpp test clean
+.PHONY: all asm cpp dump dump-asm dump-cpp dump-start dump-main dump-main-source run run-asm run-cpp test clean
 
 all: asm
 
@@ -33,7 +34,7 @@ $(CPP_BIN): $(CPP_SRC)
 		echo "missing dependency: $(CXX)" >&2; \
 		exit 1; \
 	fi
-	$(CXX) -O3 -static -o $(CPP_BIN) $(CPP_SRC)
+	$(CXX) -O3 -g -static -o $(CPP_BIN) $(CPP_SRC)
 
 dump: dump-asm
 
@@ -56,6 +57,11 @@ dump-main: $(CPP_MAIN_DUMP)
 
 $(CPP_MAIN_DUMP): $(CPP_BIN)
 	$(OBJDUMP) -d -C -M no-aliases --disassemble=main $(CPP_BIN) > $(CPP_MAIN_DUMP)
+
+dump-main-source: $(CPP_MAIN_SOURCE_DUMP)
+
+$(CPP_MAIN_SOURCE_DUMP): $(CPP_BIN)
+	$(OBJDUMP) -S -d -C -M no-aliases --disassemble=main $(CPP_BIN) > $(CPP_MAIN_SOURCE_DUMP)
 
 run: run-asm
 
@@ -89,4 +95,4 @@ test: clean
 	@echo "all tests passed"
 
 clean:
-	rm -f $(ASM_OBJ) $(ASM_BIN) $(CPP_BIN) $(ASM_DUMP) $(CPP_DUMP) $(ASM_START_DUMP) $(CPP_MAIN_DUMP)
+	rm -f $(ASM_OBJ) $(ASM_BIN) $(CPP_BIN) $(ASM_DUMP) $(CPP_DUMP) $(ASM_START_DUMP) $(CPP_MAIN_DUMP) $(CPP_MAIN_SOURCE_DUMP)
