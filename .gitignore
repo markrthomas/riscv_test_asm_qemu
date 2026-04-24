@@ -7,3 +7,5 @@ howdy_cpp.asm
 hello_start.asm
 howdy_cpp_main.asm
 howdy_cpp_main_source.asm
+*.o
+*_test
