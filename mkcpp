@@ -11,5 +11,6 @@ if ! command -v qemu-riscv64 >/dev/null 2>&1; then
 	exit 1
 fi
 
-riscv64-linux-gnu-g++ -O3 -static -o howdy_cpp howdy.cpp
-qemu-riscv64 ./howdy_cpp
+mkdir -p build
+riscv64-linux-gnu-g++ -O3 -static -o build/howdy_cpp src/cpp/howdy.cpp
+qemu-riscv64 build/howdy_cpp
